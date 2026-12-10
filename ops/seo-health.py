@@ -106,7 +106,7 @@ def conversions():
     return result
 
 def health(origin):
-    staging=origin!='https://ladyzenko.ru';issues=[];checks=[]
+    staging=origin not in ['https://ladyzenko.ru','https://new.ladyzenko.ru'];issues=[];checks=[]
     article=next(p for p in public_paths() if p.startswith('/tpost/'))
     for p in ['/',article,'/recordings/school-lecture-02','/robots.txt','/sitemap.xml']:
         try:

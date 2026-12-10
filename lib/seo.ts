@@ -10,9 +10,9 @@ export const textOnly = (html:string) => html.replace(/<!--[\s\S]*?-->/g,'').rep
 export const excerpt = (text:string) => text.length>200 ? text.slice(0,200).replace(/\s+\S*$/,'').replace(/[,;:]$/,'')+'…' : text;
 export const privatePath = (pathname:string) => /^\/(admin|api|checkout|orders|commerce-private|commerce-remote)(\/|$)/.test(pathname);
 export const legacyDuplicate = (pathname:string) => /^\/(new|para1html|page\d+\.html)$/.test(pathname);
-export function stagingOrigin(origin:string) { return new URL(origin).hostname !== 'ladyzenko.ru'; }
+export function stagingOrigin(origin:string) { return !['ladyzenko.ru','new.ladyzenko.ru'].includes(new URL(origin).hostname); }
 export function noindex(origin:string, pathname:string, host='') {
-  return stagingOrigin(origin) || host.split(':')[0]==='new.ladyzenko.ru' || privatePath(pathname) || legacyDuplicate(pathname);
+  return stagingOrigin(origin) || (origin==='https://ladyzenko.ru' && host.split(':')[0]==='new.ladyzenko.ru') || privatePath(pathname) || legacyDuplicate(pathname);
 }
 export function pageSeo(slug:string, changes?:{title:string;description:string;updated:string;firstPublished?:string}|null, originalTitle='', html=''): PageSeo {
   const base:PageSeo|undefined=seoPages()[slug] || (/^tpost-cms[a-f0-9]{14}-[a-z0-9-]{1,70}$/.test(slug) ? {

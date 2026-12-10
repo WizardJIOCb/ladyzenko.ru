@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { renderMirror,mirrorPages,contentPage,saveContent } from '../lib/mirror.ts';
-import { noindex,graph,productSeo,jsonLd } from '../lib/seo.ts';
+import { noindex,legacyDuplicate,graph,productSeo,jsonLd } from '../lib/seo.ts';
 import { lectureProducts } from '../lib/products.ts';
 import { proxy } from '../proxy.ts';
 import sitemap from '../app/sitemap.ts';
@@ -21,7 +21,7 @@ test('all preserved pages have one coherent metadata set, safe JSON-LD and a sem
     const html=renderMirror(page.slug,'https://new.ladyzenko.ru');
     assert.equal((html.match(/name="description"/g)||[]).length,1,page.slug);
     assert.equal((html.match(/name="robots"/g)||[]).length,1,page.slug);
-    assert.match(html,/<meta name="robots" content="noindex, follow">/);
+    assert.match(html, legacyDuplicate(page.path) ? /<meta name="robots" content="noindex, follow">/ : /<meta name="robots" content="index, follow">/);
     assert.match(html,/<h1\b/);
     assert.match(html,/<meta name="description" content="[^"]+">/);
     const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
@@ -47,7 +47,7 @@ test('main domain indexes public content, redirects the temporary public site an
   for(const url of ['/orders/'+'a'.repeat(32),'/api/commerce/webhook','/admin','/checkout/school-lecture-02']){
     const result=proxy(new NextRequest('https://new.ladyzenko.ru'+url));assert.equal(result.headers.get('location'),null);assert.match(result.headers.get('X-Robots-Tag')!,/noindex/);
   }
-  config('https://new.ladyzenko.ru');assert.equal(sitemap().length,0);
+  config('https://new.ladyzenko.ru');assert.ok(sitemap().length>130);assert.ok(sitemap().every(x=>x.url.startsWith('https://new.ladyzenko.ru/')));assert.equal(noindex('https://new.ladyzenko.ru','/','new.ladyzenko.ru'),false);assert.equal(noindex('https://new.ladyzenko.ru','/admin','new.ladyzenko.ru'),true);assert.equal(noindex('https://example.com','/','example.com'),true);assert.match(renderMirror('index','https://new.ladyzenko.ru',true),/noindex, follow/);
   config('https://ladyzenko.ru');const map=sitemap();assert.ok(map.length>130);assert.ok(map.every(x=>x.url.startsWith('https://ladyzenko.ru/')));assert.ok(!map.some(x=>x.url.endsWith('/new')||x.url.includes('/orders/')));
   config('https://new.ladyzenko.ru');
 });
