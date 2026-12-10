@@ -70,3 +70,11 @@ test('product metadata reflects the selected lecture and structured prices only 
   const enabled=graph(productSeo(p),'https://ladyzenko.ru',p,true)['@graph'].find(x=>x['@type']==='Product')!;assert.equal((enabled.offers as any).price,'1000.00');
   assert.ok(!jsonLd({text:'</script><script>alert(1)</script>'}).includes('<'));
 });
+
+test('key profile and lecture pages describe their own content',()=>{
+  const profile=renderMirror('obo_mne','https://new.ladyzenko.ru');
+  const lecture=renderMirror('lekciya_8','https://new.ladyzenko.ru');
+  assert.match(profile,/профессиональный путь, частная практика с 1996 года/);
+  assert.match(lecture,/флирт, игра и отношения в паре/);
+  assert.ok(!profile.includes('Обо мне. Материалы психолога'));
+});
